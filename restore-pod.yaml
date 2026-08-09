@@ -1,0 +1,41 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: rst-poc-claim-tmpl
+  namespace: default
+spec:
+  spec:
+    devices:
+      requests:
+      - name: checkpoint
+        exactly:
+          deviceClassName: checkpoint.neev.io
+          capacity:
+            requests:
+              checkpoint_bytes: 10Gi
+      config:
+      - opaque:
+          driver: checkpoint.neev.io
+          parameters:
+            restoreId: rst-poc-test
+            objectRef: s3://neev-checkpoints/sandboxes/rst-poc-test.tar.gz
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gvisor-restore-pod
+  namespace: default
+  annotations:
+    dev.gvisor.internal.restore.host-image-path: /var/lib/checkpoint-scratch/rst-poc-test/checkpoint
+spec:
+  runtimeClassName: gvisor
+  resourceClaims:
+  - name: checkpoint-claim
+    resourceClaimTemplateName: rst-poc-claim-tmpl
+  containers:
+  - name: agent
+    image: alpine:latest
+    command: ["sleep", "3600"]
+    resources:
+      claims:
+      - name: checkpoint-claim

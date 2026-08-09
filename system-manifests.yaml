@@ -1,0 +1,27 @@
+# system-manifests.yaml
+apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata:
+  name: checkpoint.neev.io
+spec:
+  selectors:
+  - cel:
+      expression: device.driver == "checkpoint.neev.io"
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: kind-worker-checkpoint-slice
+spec:
+  nodeName: gvisor-dra-poc-worker
+  driver: checkpoint.neev.io
+  pool:
+    name: gvisor-dra-poc-worker
+    generation: 1
+    resourceSliceCount: 1
+  devices:
+  - name: restore-scratch
+    allowMultipleAllocations: true
+    capacity:
+      checkpoint_bytes:
+        value: 100Gi
